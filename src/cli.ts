@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { jsonSchemaToZod } from "./jsonSchemaToZod.js";
-import { writeFileSync, mkdirSync } from "fs";
-import { dirname } from "path";
+import { writeFileSync, mkdirSync, existsSync, readFileSync, realpathSync } from "fs";
+import { dirname, join } from "path";
 import { parseArgs, parseOrReadJSON, readPipe } from "./utils/cliTools.js";
 import { JsonSchema, ZodVersion } from "./Types.js";
 
@@ -56,8 +56,28 @@ const params = {
   },
 } as const;
 
+function readPackageVersion(): string {
+  let directory = dirname(realpathSync(process.argv[1] || __filename));
+
+  for (let i = 0; i < 5; i++) {
+    const packagePath = join(directory, "package.json");
+
+    if (existsSync(packagePath)) {
+      const version = JSON.parse(readFileSync(packagePath, "utf8")).version;
+
+      if (version) {
+        return version;
+      }
+    }
+
+    directory = dirname(directory);
+  }
+
+  return "";
+}
+
 async function main() {
-  const args = parseArgs(params, process.argv, true);
+  const args = parseArgs(params, process.argv, true, readPackageVersion());
   const input = args.input || (await readPipe());
   const jsonSchema = parseOrReadJSON(input);
   const zodVersion = (args.zodVersion === 3 ? 3 : 4) as ZodVersion;

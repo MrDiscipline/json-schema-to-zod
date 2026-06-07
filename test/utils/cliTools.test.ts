@@ -61,4 +61,25 @@ suite("cliTools", (test) => {
     process.exit = exit;
     console.log = log;
   });
+
+  test("parseArgs should handle version with argument passed", (assert) => {
+    let ran = false;
+    let logged = "";
+
+    const exit = process.exit;
+    const log = console.log;
+
+    // @ts-expect-error Unit testing
+    process.exit = () => {
+      ran = true;
+    };
+    console.log = (message) => {
+      logged = message;
+    };
+    parseArgs({ }, ['--version'], true, "1.2.3");
+    assert(ran);
+    assert(logged === "1.2.3");
+    process.exit = exit;
+    console.log = log;
+  });
 });

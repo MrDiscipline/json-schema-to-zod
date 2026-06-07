@@ -31,8 +31,22 @@ export function parseArgs<T extends Params>(
   params: T,
   args: string[],
   help?: boolean | string,
+  version?: string,
 ): InferReturnType<T> {
   const result: Record<string, string | number | boolean> = {};
+
+  if (version) {
+    let index = args.indexOf("--version");
+
+    if (index === -1) {
+      index = args.indexOf("-v");
+    }
+
+    if (index !== -1) {
+      console.log(version);
+      process.exit(0);
+    }
+  }
 
   if (help) {
     let index = args.indexOf("--help");
@@ -49,6 +63,14 @@ export function parseArgs<T extends Params>(
           description:
             typeof help === "string" ? help : "Display this message :)",
         },
+        ...(version
+          ? {
+              version: {
+                shorthand: "v",
+                description: "Display package version",
+              },
+            }
+          : {}),
       });
 
       process.exit(0);

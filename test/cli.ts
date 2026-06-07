@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { suite } from "./suite";
+import packageJson from "../package.json";
 
 suite("cli", (test) => {
   test("runs cli (help)", (assert) => {
@@ -7,6 +8,15 @@ suite("cli", (test) => {
       encoding: 'utf8'
     });
     assert(stdout.includes('--input'));
+  });
+
+  test("runs cli (version)", (assert) => {
+    const { stdout, stderr, status } = spawnSync('tsx', ['src/cli.ts', '--version'], {
+      encoding: 'utf8'
+    });
+    assert(status === 0);
+    assert(stdout.trim() === packageJson.version);
+    assert(!stderr);
   });
 
   test("runs cli (input only)", (assert) => {
